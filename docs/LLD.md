@@ -1,4 +1,4 @@
-# ORCA MVP — Low-Level Design
+# Thalamix MVP — Low-Level Design
 
 ## 1. Package boundaries
 
@@ -64,7 +64,7 @@ export interface Memory {
   id: string;
   content: string;
   type: MemoryType;
-  scope: string;             // e.g. "user", "project:orca"
+  scope: string;             // e.g. "user", "project:thalamix"
   confidence: number;        // normalized 0..1
   status: MemoryStatus;
   source: MemorySource;

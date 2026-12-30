@@ -51,9 +51,9 @@ test("deleted memories are not retrievable", () => {
 
 test("scope filter is enforced", () => {
   const s = svc();
-  s.save({ content: "Uses pnpm workspaces", scope: "project:orca" });
+  s.save({ content: "Uses pnpm workspaces", scope: "project:thalamix" });
   assert.equal(s.search("pnpm", { scope: "user" }).length, 0);
-  assert.equal(s.search("pnpm", { scope: "project:orca" }).length, 1);
+  assert.equal(s.search("pnpm", { scope: "project:thalamix" }).length, 1);
 });
 
 test("hostile query text cannot break FTS", () => {

@@ -1,8 +1,8 @@
-# ORCA MVP — High-Level Design
+# Thalamix MVP — High-Level Design
 
 ## 1. Purpose
 
-Describe the major runtime components, boundaries, data flows and deployment model for ORCA v0.1.
+Describe the major runtime components, boundaries, data flows and deployment model for Thalamix v0.1.
 
 ## 2. Architectural principles
 
@@ -17,7 +17,7 @@ Describe the major runtime components, boundaries, data flows and deployment mod
 
 ## 3. System context
 
-External clients include MCP-compatible AI applications, developer applications using REST/SDK, and the ORCA dashboard. They communicate with a local ORCA process. The process owns memory operations and local persistence.
+External clients include MCP-compatible AI applications, developer applications using REST/SDK, and the Thalamix dashboard. They communicate with a local Thalamix process. The process owns memory operations and local persistence.
 
 The dashboard is a client of the local API; it must not directly manipulate database tables.
 

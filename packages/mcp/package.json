@@ -1,13 +1,16 @@
 {
-  "name": "@orca/mcp",
+  "name": "@thalamix/mcp",
   "version": "0.1.0",
   "type": "module",
-  "bin": { "orca-mcp": "dist/server.js" },
-  "scripts": { "build": "tsc -p .", "test": "echo \"no tests yet\"" },
+  "bin": { "thalamix-mcp": "dist/server.js" },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
-    "@orca/core": "workspace:*",
-    "@orca/provider-ollama": "workspace:*",
+    "@thalamix/core": "workspace:*",
+    "@thalamix/provider-ollama": "workspace:*",
     "zod": "^3.23.8"
   }
 }

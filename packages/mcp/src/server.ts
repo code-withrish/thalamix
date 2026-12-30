@@ -1,23 +1,24 @@
 #!/usr/bin/env node
 import { mkdirSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { MemoryExtractionService, MemoryService, openDb, type Memory } from "@orca/core";
-import { OllamaExtractionProvider } from "@orca/provider-ollama";
+import { MemoryExtractionService, MemoryService, openDb, type Memory } from "@thalamix/core";
+import { OllamaExtractionProvider } from "@thalamix/provider-ollama";
+import { loadConfig } from "./config.js";
 
-const dbPath = process.env.ORCA_DB ?? join(homedir(), ".orca", "orca.db");
+const config = loadConfig();
+const dbPath = config.dbPath;
 mkdirSync(dirname(dbPath), { recursive: true });
-const clientId = process.env.ORCA_CLIENT_ID ?? "mcp-client";
+const clientId = config.clientId;
 const svc = new MemoryService(openDb(dbPath));
-const extractionProvider = process.env.ORCA_EXTRACTION_PROVIDER === "ollama" &&
-  process.env.ORCA_OLLAMA_MODEL
+const extractionProvider = config.extractionProvider === "ollama" &&
+  config.ollamaModel
   ? new MemoryExtractionService(
       new OllamaExtractionProvider({
-        model: process.env.ORCA_OLLAMA_MODEL,
-        baseUrl: process.env.ORCA_OLLAMA_URL,
+        model: config.ollamaModel,
+        baseUrl: config.ollamaUrl,
       }),
       svc,
     )
@@ -38,7 +39,7 @@ function render(memories: Memory[]): string {
 }
 const text = (t: string, isError = false) => ({ content: [{ type: "text" as const, text: t }], isError });
 
-const server = new McpServer({ name: "orca-memory", version: "0.1.0" });
+const server = new McpServer({ name: "thalamix-memory", version: "0.1.0" });
 
 server.registerTool("search_memory", {
   description: "Search the user's saved memories. Call this before answering when personal context could help.",
@@ -59,7 +60,7 @@ server.registerTool("extract_memories", {
   inputSchema: { text: z.string().min(1).max(20000), scope: z.string().max(100).optional() },
 }, async ({ text: submittedText, scope }) => {
   if (!extractionProvider) {
-    return text("Memory extraction is disabled. Configure ORCA_EXTRACTION_PROVIDER=ollama and ORCA_OLLAMA_MODEL.", true);
+    return text("Memory extraction is disabled. Configure THALAMIX_EXTRACTION_PROVIDER=ollama and THALAMIX_OLLAMA_MODEL.", true);
   }
   try {
     const results = await extractionProvider.extractAndSave({
@@ -93,4 +94,4 @@ server.registerTool("delete_memory", {
 }, async ({ id }) => (svc.delete(id, clientId) ? text("DELETED") : text("not found", true)));
 
 await server.connect(new StdioServerTransport());
-console.error(`orca-mcp ready (db: ${dbPath})`);
+console.error(`thalamix-mcp ready (db: ${dbPath})`);

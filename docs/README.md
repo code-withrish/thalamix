@@ -1,4 +1,4 @@
-# ORCA Documentation
+# Thalamix Documentation
 
 | Document | What it covers |
 |---|---|
@@ -10,6 +10,6 @@
 | [Implementation plan](IMPLEMENTATION_PLAN.md) | Milestones and delivery plan |
 | [Architecture decisions](ADR/README.md) | Decision records |
 
-Architecture diagram: [`assets/orca-mvp-architecture.png`](../assets/orca-mvp-architecture.png)
+Architecture diagram: [`assets/thalamix-mvp-architecture.png`](../assets/thalamix-mvp-architecture.png)
 
 To report a vulnerability, see the repository's [`SECURITY.md`](../SECURITY.md).

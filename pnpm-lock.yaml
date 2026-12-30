@@ -33,10 +33,10 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.32.3(zod@3.25.76)
-      '@orca/core':
+      '@thalamix/core':
         specifier: workspace:*
         version: link:../core
-      '@orca/provider-ollama':
+      '@thalamix/provider-ollama':
         specifier: workspace:*
         version: link:../ollama
       zod:
@@ -45,7 +45,7 @@ importers:
 
   packages/ollama:
     dependencies:
-      '@orca/core':
+      '@thalamix/core':
         specifier: workspace:*
         version: link:../core
 

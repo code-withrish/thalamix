@@ -1,4 +1,4 @@
-# ORCA MVP — Implementation Plan
+# Thalamix MVP — Implementation Plan
 
 ## Delivery strategy
 

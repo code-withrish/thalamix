@@ -1,4 +1,4 @@
-import type { ExtractionProvider } from "@orca/core";
+import type { ExtractionProvider } from "@thalamix/core";
 
 const MEMORY_TYPES = ["preference", "fact", "project", "person"] as const;
 

@@ -1,4 +1,4 @@
-# ORCA MVP — Security and Threat Model
+# Thalamix MVP — Security and Threat Model
 
 ## 1. Security objectives
 
@@ -31,8 +31,8 @@
 - External AI client → MCP/REST interface.
 - Browser/dashboard → local API.
 - Provider output → extraction/reconciliation pipeline.
-- ORCA process → local filesystem/database.
-- ORCA → optional external model provider.
+- Thalamix process → local filesystem/database.
+- Thalamix → optional external model provider.
 
 ## 5. Required controls
 

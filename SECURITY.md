@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security vulnerabilities privately through GitHub's
-[private vulnerability reporting](https://github.com/code-withrish/orca/security/advisories/new).
+[private vulnerability reporting](https://github.com/code-withrish/thalamix/security/advisories/new).
 Do not disclose vulnerabilities in public issues or discussions.
 
 Private vulnerability reporting is enabled for this repository. If it becomes
@@ -12,7 +12,7 @@ rather than posting exploit details publicly.
 
 ## Scope and known limitations
 
-ORCA is local-first, but local storage is not protection against malware or
+Thalamix is local-first, but local storage is not protection against malware or
 other users with access to the same OS account. See
 [`docs/SECURITY.md`](docs/SECURITY.md) for the threat model and current
 limitations. Please include the affected version, impact, and reproduction

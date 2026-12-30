@@ -1,24 +1,24 @@
-# ORCA MVP — Product Requirements Document
+# Thalamix MVP — Product Requirements Document
 
 **Version:** 0.1  
 **Status:** Proposed baseline  
-**Product:** Open Recall & Context Architecture
+**Product:** Thalamix
 
 ## 1. Summary
 
-ORCA is a local-first, open-source memory layer that allows developers and individual users to maintain portable AI context across compatible applications. ORCA exposes memory through MCP, REST and SDK interfaces and provides a local dashboard for inspection and control.
+Thalamix is a local-first, open-source memory layer that allows developers and individual users to maintain portable AI context across compatible applications. Thalamix exposes memory through MCP, REST and SDK interfaces and provides a local dashboard for inspection and control.
 
 ## 2. Problem
 
 AI context is fragmented across applications, providers, projects and sessions. Users repeatedly explain preferences and project details. Developers build one-off memory implementations that are coupled to a particular agent framework or model provider.
 
-ORCA aims to make memory independent of any single AI client.
+Thalamix aims to make memory independent of any single AI client.
 
 ## 3. Vision and positioning
 
 **One memory. Every model. Every AI application.**
 
-ORCA is memory infrastructure first. A broader AI workspace and orchestration platform may be built later, but neither is required to use the MVP.
+Thalamix is memory infrastructure first. A broader AI workspace and orchestration platform may be built later, but neither is required to use the MVP.
 
 ## 4. Target users
 
@@ -35,7 +35,7 @@ Use multiple AI applications and want a way to inspect and manage persistent con
 - Understand where a memory came from.
 - Keep project context separate from global user preferences.
 - Integrate memory into an application using standard interfaces.
-- Run core functionality without an ORCA account or hosted dependency.
+- Run core functionality without a Thalamix account or hosted dependency.
 
 ## 6. MVP goals
 
@@ -49,8 +49,8 @@ Use multiple AI applications and want a way to inspect and manage persistent con
 
 | ID | Requirement | Priority | Acceptance criteria |
 |---|---|---:|---|
-| FR-01 | Local initialization | P0 | `orca init` creates config and database locally |
-| FR-02 | Local service | P0 | `orca start` starts a loopback-only service |
+| FR-01 | Local initialization | P0 | `thalamix init` creates config and database locally |
+| FR-02 | Local service | P0 | `thalamix start` starts a loopback-only service |
 | FR-03 | Memory CRUD | P0 | Create, read, update, list and delete memories |
 | FR-04 | Provenance | P0 | Each memory records source type and available client/conversation identifiers |
 | FR-05 | Extraction submission | P0 | Client can submit conversation turns for extraction |
@@ -82,16 +82,16 @@ Use multiple AI applications and want a way to inspect and manage persistent con
 ## 9. User journeys
 
 ### Developer
-1. Install ORCA.
-2. Run `orca init`.
-3. Run `orca start`.
+1. Install Thalamix.
+2. Run `thalamix init`.
+3. Run `thalamix start`.
 4. Register an MCP/REST client and assign scopes.
 5. Configure the client using generated connection instructions.
 6. Save and retrieve memories.
 7. Inspect records and provenance in the dashboard.
 
 ### Individual user
-1. Install and launch ORCA.
+1. Install and launch Thalamix.
 2. Open the local dashboard.
 3. Connect a supported AI client.
 4. Review what information may be submitted.
@@ -116,7 +116,7 @@ Use multiple AI applications and want a way to inspect and manage persistent con
 - Deletion must remove a memory from retrieval immediately.
 - Permanent purge and backup retention behavior must be documented.
 - Retrieved memories must be labeled as untrusted context when passed to a model.
-- ORCA must not imply that MCP connection grants access to a host's entire conversation history. Each client must explicitly submit supported content.
+- Thalamix must not imply that MCP connection grants access to a host's entire conversation history. Each client must explicitly submit supported content.
 
 ## 12. Success metrics
 

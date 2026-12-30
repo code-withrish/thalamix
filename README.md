@@ -1,10 +1,10 @@
 <div align="center">
 
-# ORCA — Open-Source Memory Layer for AI Assistants
+# Thalamix — Open-Source Memory Layer for AI Assistants
 
 **One memory. Every model.** A local-first, [MCP](https://modelcontextprotocol.io)-compatible memory layer that lets Claude, Cursor and other AI tools share the same persistent memory, stored on your machine.
 
-[![CI](https://github.com/code-withrish/orca/actions/workflows/ci.yml/badge.svg)](https://github.com/code-withrish/orca/actions/workflows/ci.yml)
+[![CI](https://github.com/code-withrish/thalamix/actions/workflows/ci.yml/badge.svg)](https://github.com/code-withrish/thalamix/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 22+](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
@@ -16,19 +16,19 @@
 
 ---
 
-## What is ORCA?
+## What is Thalamix?
 
-ORCA is an open-source **AI memory layer**. Every AI app today keeps its own memory, so when you switch tools you start from zero. ORCA gives your assistants one shared, persistent memory that lives in a **local SQLite database on your machine**, with no account and no cloud service.
+Thalamix is an open-source **AI memory layer**. Every AI app today keeps its own memory, so when you switch tools you start from zero. Thalamix gives your assistants one shared, persistent memory that lives in a **local SQLite database on your machine**, with no account and no cloud service.
 
 Save a preference in one tool, then recall it from another:
 
 > **In Claude Code:** "Remember that I prefer TypeScript and pnpm for new projects."
-> **Later, in Cursor:** "Set up a new project the way I like." → Cursor asks ORCA, finds the preference, and uses it.
+> **Later, in Cursor:** "Set up a new project the way I like." → Cursor asks Thalamix, finds the preference, and uses it.
 
-## Why ORCA
+## Why Thalamix
 
 - **Shared across tools.** One memory store behind every MCP-compatible client.
-- **Yours, and local.** ORCA stores memories in SQLite on your disk and does not sync them to a cloud service.
+- **Yours, and local.** Thalamix stores memories in SQLite on your disk and does not sync them to a cloud service.
 - **Safety-conscious.** Secrets are filtered before storage, retrieved memories are labelled as untrusted data, mutations are audited, and updates retain previous text.
 - **Model-agnostic.** Memory is independent of any one AI provider. Optional fact extraction runs on a local [Ollama](https://ollama.com) model.
 - **Reversible.** Edit a memory and the old text is kept. Delete one and it disappears from results immediately.
@@ -43,7 +43,7 @@ flowchart LR
     C["Other MCP clients"]
   end
 
-  subgraph ORCA["ORCA (one stdio process per client)"]
+  subgraph Thalamix["Thalamix (one stdio process per client)"]
     M["MCP server (stdio)"]
     S["Memory service<br/>save, search, update, delete"]
     F["Secret filter"]
@@ -64,14 +64,14 @@ flowchart LR
   X -.->|"loopback only"| O
 ```
 
-Each MCP client launches its own ORCA stdio process. Those processes use the same local database by default; clients never access the database directly.
+Each MCP client launches its own Thalamix stdio process. Those processes use the same local database by default; clients never access the database directly.
 
 ### The save and recall flow
 
 ```mermaid
 sequenceDiagram
   participant AI as AI client
-  participant MCP as ORCA MCP server
+  participant MCP as Thalamix MCP server
   participant Core as Memory service
   participant DB as SQLite
 
@@ -94,12 +94,12 @@ sequenceDiagram
 ```
 
 <details>
-<summary><b>Target architecture</b> (where ORCA is heading)</summary>
+<summary><b>Target architecture</b> (where Thalamix is heading)</summary>
 <br>
 
 The diagram below shows the full design, including parts that are planned but not built yet (REST API, dashboard, vector index, durable job queue). See [Coming next](#coming-next).
 
-<img src="assets/orca-mvp-architecture.png" alt="ORCA target architecture: AI clients, developer tools and a dashboard connect through an interface layer to shared core services backed by SQLite, FTS5 keyword search and an optional vector index" width="100%">
+<img src="assets/thalamix-mvp-architecture.png" alt="Thalamix target architecture: AI clients, developer tools and a dashboard connect through an interface layer to shared core services backed by SQLite, FTS5 keyword search and an optional vector index" width="100%">
 
 </details>
 
@@ -120,14 +120,14 @@ The diagram below shows the full design, including parts that are planned but no
 Requires **Node 22+** and **pnpm** (run `corepack enable` if you don't have it).
 
 ```bash
-git clone https://github.com/code-withrish/orca.git
-cd orca
+git clone https://github.com/code-withrish/thalamix.git
+cd thalamix
 pnpm install
 pnpm build
 pnpm test
 ```
 
-Your data is stored in `~/.orca/orca.db`. Set `ORCA_DB` to use a different file.
+New installs store data in `~/.thalamix/thalamix.db`. If `~/.orca/orca.db` already exists, Thalamix keeps using it so an upgrade does not abandon your existing memories. Set `THALAMIX_DB` to use a different file.
 
 ### Connect a client
 
@@ -136,7 +136,7 @@ Point any MCP client at the built server, `packages/mcp/dist/server.js`, using a
 **Claude Code**
 
 ```bash
-claude mcp add orca --scope user -e ORCA_CLIENT_ID=claude-code -- node "/absolute/path/to/orca/packages/mcp/dist/server.js"
+claude mcp add thalamix --scope user -e THALAMIX_CLIENT_ID=claude-code -- node "/absolute/path/to/thalamix/packages/mcp/dist/server.js"
 ```
 
 **Cursor** (`~/.cursor/mcp.json`) and other clients that use the standard `mcpServers` config:
@@ -144,16 +144,16 @@ claude mcp add orca --scope user -e ORCA_CLIENT_ID=claude-code -- node "/absolut
 ```json
 {
   "mcpServers": {
-    "orca": {
+    "thalamix": {
       "command": "node",
-      "args": ["/absolute/path/to/orca/packages/mcp/dist/server.js"],
-      "env": { "ORCA_CLIENT_ID": "cursor" }
+      "args": ["/absolute/path/to/thalamix/packages/mcp/dist/server.js"],
+      "env": { "THALAMIX_CLIENT_ID": "cursor" }
     }
   }
 }
 ```
 
-Use a different `ORCA_CLIENT_ID` for each client so the audit log shows who wrote what. All clients on the same machine share one database by default. For step-by-step checks, see [`testers/README.md`](testers/README.md).
+Use a different `THALAMIX_CLIENT_ID` for each client so the audit log shows who wrote what. All clients on the same machine share one database by default. Existing `ORCA_*` environment variables are still accepted for compatibility; `THALAMIX_*` takes precedence. For step-by-step checks, see [`testers/README.md`](testers/README.md).
 
 **Tip:** add this to your client's custom instructions so it uses memory on its own:
 *"Use search_memory before answering personal questions, and save_memory when you learn something durable."*
@@ -172,9 +172,9 @@ Use a different `ORCA_CLIENT_ID` for each client so the audit log shows who wrot
 ### Optional: local fact extraction with Ollama
 
 ```text
-ORCA_EXTRACTION_PROVIDER=ollama
-ORCA_OLLAMA_MODEL=<a model you have installed>
-ORCA_OLLAMA_URL=http://127.0.0.1:11434   # optional, loopback only
+THALAMIX_EXTRACTION_PROVIDER=ollama
+THALAMIX_OLLAMA_MODEL=<a model you have installed>
+THALAMIX_OLLAMA_URL=http://127.0.0.1:11434   # optional, loopback only
 ```
 
 Details and limits are in [`docs/OLLAMA_EXTRACTION.md`](docs/OLLAMA_EXTRACTION.md).
@@ -191,7 +191,7 @@ Found a vulnerability? Please report it privately, as described in [`SECURITY.md
 
 ## Current limitations
 
-ORCA is early software. Being upfront about what isn't there yet:
+Thalamix is early software. Being upfront about what isn't there yet:
 
 - Search is keyword-based (stemmed). A question that shares no words with a memory can miss it.
 - Memories are saved when a client calls the tools. There is no passive capture of whole conversations.
@@ -211,7 +211,7 @@ ORCA is early software. Being upfront about what isn't there yet:
 - [ ] Adapters for the Pi coding agent and a browser extension for ChatGPT
 - [ ] One-command install from npm
 
-Have an idea or want one of these sooner? [Open an issue](https://github.com/code-withrish/orca/issues).
+Have an idea or want one of these sooner? [Open an issue](https://github.com/code-withrish/thalamix/issues).
 
 ## Documentation
 
