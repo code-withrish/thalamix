@@ -20,6 +20,8 @@
 
 Thalamix is an open-source **AI memory layer**. Every AI app today keeps its own memory, so when you switch tools you start from zero. Thalamix gives your assistants one shared, persistent memory that lives in a **local SQLite database on your machine**, with no account and no cloud service.
 
+**You might be wondering why the name Thalamix:** it's a coined blend of *thalamus*, the brain's information relay, and *mix*, one shared memory across AI tools.
+
 Save a preference in one tool, then recall it from another:
 
 > **In Claude Code:** "Remember that I prefer TypeScript and pnpm for new projects."
