@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "orca": {
+      "command": "node",
+      "args": [
+        "C:\\PATH\\TO\\ORCA\\packages\\mcp\\dist\\server.js"
+      ],
+      "env": {
+        "ORCA_CLIENT_ID": "cursor",
+        "ORCA_EXTRACTION_PROVIDER": "ollama",
+        "ORCA_OLLAMA_MODEL": "YOUR_INSTALLED_OLLAMA_MODEL"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@orca/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "orca-mcp": "dist/server.js" },
+  "scripts": { "build": "tsc -p .", "test": "echo \"no tests yet\"" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@orca/core": "workspace:*",
+    "@orca/provider-ollama": "workspace:*",
+    "zod": "^3.23.8"
+  }
+}
