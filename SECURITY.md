@@ -6,10 +6,9 @@ Please report security vulnerabilities privately through GitHub's
 [private vulnerability reporting](https://github.com/code-withrish/orca/security/advisories/new).
 Do not disclose vulnerabilities in public issues or discussions.
 
-Repository maintainers should enable private vulnerability reporting in the
-repository's Security settings. If private reporting is unavailable, contact
-the maintainer privately through the GitHub profile rather than posting
-exploit details publicly.
+Private vulnerability reporting is enabled for this repository. If it becomes
+unavailable, contact the maintainer privately through the GitHub profile
+rather than posting exploit details publicly.
 
 ## Scope and known limitations
 

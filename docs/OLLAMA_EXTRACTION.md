@@ -1,6 +1,6 @@
 # Local model extraction
 
-ORCA exposes memory operations through its MCP server. A model does not connect to that server automatically: a compatible chat host calls ORCA's MCP tools on the model's behalf. This slice adds an opt-in extraction tool that uses a configured local Ollama model.
+ORCA exposes memory operations through its MCP server. A model does not connect to that server automatically: a compatible chat host calls ORCA's MCP tools on the model's behalf. The optional extraction tool uses a configured local Ollama model.
 
 ## Data flow
 

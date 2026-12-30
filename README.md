@@ -1,46 +1,230 @@
-# ORCA — Open Recall & Context Architecture
+<div align="center">
 
-One memory. Every model. Local-first, open source.
+# ORCA — Open-Source Memory Layer for AI Assistants
 
-This repo contains the first ORCA slice: SQLite core (FTS5 search, version history, soft delete, secret filter) plus a stdio MCP server. An opt-in synchronous Ollama extraction provider is also available; durable extraction jobs, dashboard, REST and vector search remain future work (see `docs/IMPLEMENTATION_PLAN.md`).
+**One memory. Every model.** A local-first, [MCP](https://modelcontextprotocol.io)-compatible memory layer that lets Claude, Cursor and other AI tools share the same persistent memory, stored on your machine.
 
-## Run it
+[![CI](https://github.com/code-withrish/orca/actions/workflows/ci.yml/badge.svg)](https://github.com/code-withrish/orca/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node 22+](https://img.shields.io/badge/node-22%2B-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-compatible-7c3aed)
+![Local-first](https://img.shields.io/badge/local--first-no%20cloud-0ea5e9)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+
+</div>
+
+---
+
+## What is ORCA?
+
+ORCA is an open-source **AI memory layer**. Every AI app today keeps its own memory, so when you switch tools you start from zero. ORCA gives your assistants one shared, persistent memory that lives in a **local SQLite database on your machine**, with no account and no cloud service.
+
+Save a preference in one tool, then recall it from another:
+
+> **In Claude Code:** "Remember that I prefer TypeScript and pnpm for new projects."
+> **Later, in Cursor:** "Set up a new project the way I like." → Cursor asks ORCA, finds the preference, and uses it.
+
+## Why ORCA
+
+- **Shared across tools.** One memory store behind every MCP-compatible client.
+- **Yours, and local.** ORCA stores memories in SQLite on your disk and does not sync them to a cloud service.
+- **Safety-conscious.** Secrets are filtered before storage, retrieved memories are labelled as untrusted data, mutations are audited, and updates retain previous text.
+- **Model-agnostic.** Memory is independent of any one AI provider. Optional fact extraction runs on a local [Ollama](https://ollama.com) model.
+- **Reversible.** Edit a memory and the old text is kept. Delete one and it disappears from results immediately.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Clients["AI clients (MCP)"]
+    A["Claude Code"]
+    B["Cursor"]
+    C["Other MCP clients"]
+  end
+
+  subgraph ORCA["ORCA (one stdio process per client)"]
+    M["MCP server (stdio)"]
+    S["Memory service<br/>save, search, update, delete"]
+    F["Secret filter"]
+    X["Extraction service<br/>(opt-in)"]
+  end
+
+  DB[("SQLite<br/>memories, versions,<br/>audit log, FTS5 index")]
+  O["Ollama<br/>local model (optional)"]
+
+  A --> M
+  B --> M
+  C --> M
+  M --> S
+  M --> X
+  X --> S
+  S --> F
+  F --> DB
+  X -.->|"loopback only"| O
+```
+
+Each MCP client launches its own ORCA stdio process. Those processes use the same local database by default; clients never access the database directly.
+
+### The save and recall flow
+
+```mermaid
+sequenceDiagram
+  participant AI as AI client
+  participant MCP as ORCA MCP server
+  participant Core as Memory service
+  participant DB as SQLite
+
+  Note over AI,DB: Save
+  AI->>MCP: save_memory "I prefer TypeScript"
+  MCP->>Core: validate and run secret filter
+  alt looks like a secret
+    Core-->>AI: Blocked, nothing stored
+  else clean
+    Core->>DB: insert memory, version and audit event
+    Core-->>AI: ADD (or IGNORE if duplicate)
+  end
+
+  Note over AI,DB: Recall, from any other client
+  AI->>MCP: search_memory "what do I prefer?"
+  MCP->>Core: query
+  Core->>DB: FTS5 keyword search over active memories
+  DB-->>Core: matches
+  Core-->>AI: results wrapped as untrusted notes
+```
+
+<details>
+<summary><b>Target architecture</b> (where ORCA is heading)</summary>
+<br>
+
+The diagram below shows the full design, including parts that are planned but not built yet (REST API, dashboard, vector index, durable job queue). See [Coming next](#coming-next).
+
+<img src="assets/orca-mvp-architecture.png" alt="ORCA target architecture: AI clients, developer tools and a dashboard connect through an interface layer to shared core services backed by SQLite, FTS5 keyword search and an optional vector index" width="100%">
+
+</details>
+
+## Features
+
+- **Cross-client memory** over MCP: the same database behind every connected client
+- **Local SQLite storage** with a stemmed **FTS5** keyword index
+- **Version history**: updating a memory keeps the previous text
+- **Soft delete**: deleted memories stop appearing in results immediately
+- **Audit log** of writes, tagged with the client that made them
+- **Secret filter**: API keys, tokens, private keys, password assignments and card numbers are blocked before they are stored
+- **Duplicate protection**: exact duplicates are ignored, and similarity never silently overwrites a memory
+- **Prompt-injection-aware output**: retrieved memories are labelled as untrusted notes, never as instructions
+- **Optional local extraction**: pull durable facts out of text you submit, using your own Ollama model
+
+## Quick start
+
+Requires **Node 22+** and **pnpm** (run `corepack enable` if you don't have it).
 
 ```bash
+git clone https://github.com/code-withrish/orca.git
+cd orca
 pnpm install
 pnpm build
 pnpm test
 ```
 
-Data lives in `~/.orca/orca.db` (override with `ORCA_DB`). The core and MCP server are local-first. The optional Ollama provider uses a loopback endpoint by default.
+Your data is stored in `~/.orca/orca.db`. Set `ORCA_DB` to use a different file.
 
-## Connect a client
+### Connect a client
 
-Build ORCA, then configure each MCP-compatible client to launch
-`packages/mcp/dist/server.js`. Client configuration formats differ; see
-[`testers/README.md`](testers/README.md) for Cursor and Claude Code examples.
-Use a different `ORCA_CLIENT_ID` per client. By default, clients on the same
-machine share `~/.orca/orca.db`; set the same `ORCA_DB` explicitly if needed.
-Add "Use search_memory before answering and save_memory when you learn
-something durable" to the client's custom instructions.
+Point any MCP client at the built server, `packages/mcp/dist/server.js`, using an **absolute path**.
 
-## Tools
+**Claude Code**
 
-`search_memory`, `save_memory`, `list_memories`, `update_memory`, `delete_memory`, `extract_memories`
+```bash
+claude mcp add orca --scope user -e ORCA_CLIENT_ID=claude-code -- node "/absolute/path/to/orca/packages/mcp/dist/server.js"
+```
 
-`extract_memories` is opt-in. Configure `ORCA_EXTRACTION_PROVIDER=ollama` and
-`ORCA_OLLAMA_MODEL=<your-installed-model>` in the MCP server environment to
-extract durable facts from text explicitly submitted by the client. See
-[`docs/OLLAMA_EXTRACTION.md`](docs/OLLAMA_EXTRACTION.md).
+**Cursor** (`~/.cursor/mcp.json`) and other clients that use the standard `mcpServers` config:
 
-## Known limits (slice 1)
+```json
+{
+  "mcpServers": {
+    "orca": {
+      "command": "node",
+      "args": ["/absolute/path/to/orca/packages/mcp/dist/server.js"],
+      "env": { "ORCA_CLIENT_ID": "cursor" }
+    }
+  }
+}
+```
 
-- Keyword search only (stemmed FTS5). Paraphrased queries with no shared word will miss. Vector search is the next slice.
-- Memories are saved when the client calls `save_memory`; there is no passive capture.
-- stdio only: Claude web / ChatGPT web need the remote mode planned in `docs/SECURITY.md`.
-- Database is not yet encrypted (ADR-012 is still Proposed).
-- Per-client scopes/tokens are not enforced yet (stdio is a single local trust boundary).
+Use a different `ORCA_CLIENT_ID` for each client so the audit log shows who wrote what. All clients on the same machine share one database by default. For step-by-step checks, see [`testers/README.md`](testers/README.md).
 
-## Docs
+**Tip:** add this to your client's custom instructions so it uses memory on its own:
+*"Use search_memory before answering personal questions, and save_memory when you learn something durable."*
 
-PRD, HLD, LLD, security and ADRs are in [`docs/`](docs/). Original bundle README: `README.docs.md`.
+## MCP tools
+
+| Tool | What it does |
+|---|---|
+| `search_memory` | Find relevant memories (stemmed keyword search) |
+| `save_memory` | Save one durable fact, preference or project note. Secrets are blocked |
+| `list_memories` | Browse recent memories, filtered by type or scope |
+| `update_memory` | Correct a memory. The previous text is kept in history |
+| `delete_memory` | Soft-delete a memory by ID |
+| `extract_memories` | *Opt-in.* Extract durable facts from text you submit, using a local Ollama model |
+
+### Optional: local fact extraction with Ollama
+
+```text
+ORCA_EXTRACTION_PROVIDER=ollama
+ORCA_OLLAMA_MODEL=<a model you have installed>
+ORCA_OLLAMA_URL=http://127.0.0.1:11434   # optional, loopback only
+```
+
+Details and limits are in [`docs/OLLAMA_EXTRACTION.md`](docs/OLLAMA_EXTRACTION.md).
+
+## Security and privacy
+
+- Local by default: no network listener and no telemetry. The optional Ollama adapter only accepts a loopback address.
+- Secrets are filtered **before** anything is written.
+- Retrieved memories are treated as untrusted data, which reduces memory-based prompt injection.
+- Mutations are audit-logged; updates retain previous text, and deleted memories stop appearing in retrieval immediately.
+- Database queries use parameterised statements.
+
+Found a vulnerability? Please report it privately, as described in [`SECURITY.md`](SECURITY.md). The full threat model is in [`docs/SECURITY.md`](docs/SECURITY.md).
+
+## Current limitations
+
+ORCA is early software. Being upfront about what isn't there yet:
+
+- Search is keyword-based (stemmed). A question that shares no words with a memory can miss it.
+- Memories are saved when a client calls the tools. There is no passive capture of whole conversations.
+- Local stdio only, so web clients such as Claude on the web and ChatGPT can't connect yet.
+- The database file is not encrypted at rest yet.
+- Per-client permissions are not enforced yet. Every configured client on your machine has full access, so only connect clients you trust.
+- Extraction runs synchronously and only with Ollama.
+
+## Coming next
+
+- [ ] Background extraction with a durable job queue, retries and status
+- [ ] Semantic (vector) search alongside keyword search
+- [ ] Local REST API and TypeScript SDK
+- [ ] Remote mode with per-client tokens and scopes, for web clients
+- [ ] Local dashboard to browse, edit and delete memories
+- [ ] Encryption at rest, plus backup and restore
+- [ ] Adapters for the Pi coding agent and a browser extension for ChatGPT
+- [ ] One-command install from npm
+
+Have an idea or want one of these sooner? [Open an issue](https://github.com/code-withrish/orca/issues).
+
+## Documentation
+
+Start at the [documentation index](docs/README.md): product requirements, high-level and low-level design, security model and architecture decision records.
+
+## Contributing
+
+Contributions are welcome. Fork the repo, create a branch, make sure `pnpm build` and `pnpm test` pass, and open a pull request. For larger changes, open an issue first so we can agree on the approach.
+
+## License
+
+[MIT](LICENSE) © code-withrish
+
+---
+
+<sub>Keywords: AI memory, LLM memory, persistent memory for AI agents, Model Context Protocol, MCP server, local-first, self-hosted, SQLite, Ollama, Claude, Cursor.</sub>

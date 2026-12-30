@@ -4,3 +4,7 @@ dist
 *.db-*
 .env
 .vscode/mcp.json
+
+# Compiled output must never live in src
+packages/*/src/**/*.js
+packages/*/src/**/*.d.ts
